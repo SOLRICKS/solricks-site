@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 
 const API_BASE_URL =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1"
-    ? "http://127.0.0.1:8000"
-    : "https://api.solricks.com";
+  import.meta.env.VITE_API_BASE_URL ||
+  (
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+      ? "http://127.0.0.1:8000"
+      : "https://api.solricks.com"
+  );
 
 	const COUNTER_PROGRESS_SCALE = 1000;
 	const GPU_ACTIVE_THRESHOLD = 35;
