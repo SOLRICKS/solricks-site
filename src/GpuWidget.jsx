@@ -222,7 +222,7 @@ const styles = {
   },
 
   chipDotLavender: {
-    background: "#AAB8FF",
+    background: "#dfff00",
   },
 
   chipDot: {
