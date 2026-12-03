@@ -1983,6 +1983,7 @@ function MenuDrawer({
   onMicrosoftLogin,
 }) {
   const [gpuUsage, setGpuUsage] = useState(0);
+  const [processingNow, setProcessingNow] = useState(false);
   const [computeNodes, setComputeNodes] = useState(() => createComputeNodes(0));
 
   const [computeMetrics, setComputeMetrics] = useState({
@@ -2013,6 +2014,7 @@ function MenuDrawer({
 		const nextThroughput = Number(data.throughput) || 0;
 
 		setGpuUsage(nextGpuUsage);
+		setProcessingNow(Boolean(data.processingNow));
 		setComputeNodes(createComputeNodes(nextGpuUsage));
 
 		setComputeMetrics((prev) => ({
@@ -2220,21 +2222,39 @@ function MenuDrawer({
 				</div>
 
 			</div>
-
-
+			
 			<div className="menu-right-col">
 			  <div className="menu-copy">
 				  <div className="menu-mini-meta">
-				    <i className="fa-solid fa-layer-group"></i>
-				    <span>AI · Production</span>
+				  
 				  </div>
-
+				  
 				  <h3>AI SYSTEMS BUILT FOR REAL WORK</h3>
-
-				  <p>
-					AI workflows, custom LoRA models, GPU infrastructure, and automation pipelines for modern businesses.
-				  </p>
-
+				  
+				  <p
+					  style={{
+						display: "flex",
+						alignItems: "flex-start",
+						gap: "12px",
+					  }}
+					>
+					  <span
+						aria-hidden="true"
+						style={{
+						  display: "block",
+						  width: "32px",
+						  height: "1px",
+						  marginTop: "12px",
+						  background: "#8b9dff",
+						  flexShrink: 0,
+						}}
+					  />
+					  
+					  <span>
+						Custom AI LoRA models, GPU infrastructure, and automation pipelines for modern productions.
+					  </span>
+					</p>
+					
 				  <div className="menu-compute-visual" aria-hidden="true">
 				  <GpuPowerChips />
 					<div className="menu-compute-grid">
@@ -2245,13 +2265,13 @@ function MenuDrawer({
 						></span>
 					  ))}
 					</div>
-
+					
 					<div className="menu-compute-legend">
 					  <span><i className="dot-hot"></i>Rendering</span>
 					  <span><i className="dot-active"></i>Queued</span>
 					  <span><i className="dot-idle"></i>Available</span>
 					</div>
-
+					
 					<div className="menu-compute-metrics">
 					  <div>
 						<strong>{computeMetrics.utilization.value.toFixed(1)}%</strong>
@@ -2263,7 +2283,7 @@ function MenuDrawer({
 						  ></div>
 						</div>
 					  </div>
-
+					  
 					  <div>
 						<strong>{computeMetrics.latency.value.toFixed(1)}ms</strong>
 						<span>API Response</span>
@@ -2274,23 +2294,25 @@ function MenuDrawer({
 						  ></div>
 						</div>
 					  </div>
-
+					  
 					<div>
-					  <strong>
-						{gpuUsage >= 15 ? "Training" : "Idle"}
-					  </strong>
-					  <span>System Status</span>
-					  <div className="menu-compute-progress">
-						<div
-						  className="menu-compute-progress-fill"
-						  style={{ width: `${gpuUsage >= 15 ? 78 : 20}%` }}
-						></div>
-					  </div>
+					<strong>
+					  {gpuUsage >= 45 || processingNow ? "Processing" : "Idle"}
+					</strong>
+					<span>System Status</span>
+					<div className="menu-compute-progress">
+					  <div
+						className="menu-compute-progress-fill"
+						style={{
+						  width: `${gpuUsage >= 45 || processingNow ? 78 : 20}%`,
+						}}
+					  ></div>
+					</div>
 					</div>
 					</div>
 				  </div>
 				</div>
-
+				
             <div className="menu-footer">
               <div className="menu-info-block">
 			    <span className="menu-info-label">Our Approach</span>
@@ -2299,7 +2321,7 @@ function MenuDrawer({
 				  From prototype to working AI systems.
 			    </span>
 			  </div>
-
+			  
               <div className="menu-info-block">
 			    <span className="menu-info-label">Let's Collaborate</span>
 			    <a className="menu-info-link" href="mailto:hello@solricks.com">

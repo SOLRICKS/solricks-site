@@ -15,10 +15,9 @@ const API_BASE_URL =
 export function GpuPowerChips() {
   return (
     <div style={styles.powerWrap}>
-      <div style={styles.chips}>
-        <Chip lavender>Dedicated Inference</Chip>
-        <Chip>Private GPUs</Chip>
-      </div>
+	<div style={styles.chips}>
+	  <Chip lavender>Dedicated Inference</Chip>
+	</div>
     </div>
   );
 }
