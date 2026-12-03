@@ -409,3 +409,91 @@
     left: 0;
   }
 }
+
+
+
+/* SOLRICKS STUDIO — Premium Header Actions */
+
+.topbar .studio-contact-link,
+.topbar .studio-share-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border: 1px solid rgba(139, 157, 255, 0.28);
+  background: rgba(139, 157, 255, 0.06);
+  color: #ededf4;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.topbar .studio-contact-link {
+  gap: 14px;
+  padding: 0 17px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+
+.topbar .studio-contact-link i {
+  color: #a9b5ff;
+  font-size: 12px;
+}
+
+.topbar .studio-share-link {
+  width: 40px;
+  flex: 0 0 40px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.topbar .studio-contact-link:hover,
+.topbar .studio-share-link:hover {
+  background: rgba(139, 157, 255, 0.13);
+  border-color: rgba(139, 157, 255, 0.65);
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+  .topbar .studio-contact-link {
+    width: 40px;
+    padding: 0;
+  }
+
+  .topbar .studio-contact-link span {
+    display: none;
+  }
+}
+
+/* SOLRICKS — LET'S TALK Yellow Hover Accent */
+
+.topbar .studio-contact-link:hover,
+.topbar .studio-contact-link:focus-visible {
+  box-shadow: inset 3px 0 0 #dfff00;
+}
+
+/* SOLRICKS — Copyright Link */
+.site-copyright {
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-copyright:hover,
+.site-copyright:focus-visible {
+  color: #ffffff;
+}
+
+/* SOLRICKS — Clickable Copyright */
+
+.social-rail .site-copyright {
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.social-rail .site-copyright:hover,
+.social-rail .site-copyright:focus-visible {
+  color: #ffffff;
+}

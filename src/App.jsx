@@ -895,20 +895,14 @@ function App() {
 			<div className="topbar-right">
 			  {isHome ? (
 				<a
-				  className="call-button"
+				  className="studio-contact-link"
 				  href="https://cal.com/solricks"
 				  target="_blank"
-				  rel="noreferrer"
-				  title="BOOK A CALL"
-				  aria-label="BOOK A CALL"
+				  rel="noopener noreferrer"
+				  title="Schedule a call"
 				>
-				  <span className="call-avatar-wrap call-icon-wrap" aria-hidden="true">
-				    <i className="fa-regular fa-calendar-days"></i>
-				  </span>
-				  <span className="call-text">BOOK A CALL</span>
-				  <span className="call-mobile-icon" aria-hidden="true">
-					<i className="fa-solid fa-envelope"></i>
-				  </span>
+				  <span>LET'S TALK</span>
+				  <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
 				</a>
 			  ) : (
 				<button
@@ -924,14 +918,14 @@ function App() {
 			  )}
 
 			  <button
-				className="arrow-button share-button"
-				type="button"
-				aria-label="Share Solricks"
-				title="Share Solricks"
-				onClick={handleShare}
-			  >
-				<i className="fa-solid fa-share-nodes" aria-hidden="true"></i>
-			  </button>
+				  className="studio-share-link"
+				  type="button"
+				  aria-label="Share Solricks"
+				  title="Share Solricks"
+				  onClick={handleShare}
+				>
+				  <i className="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+				</button>
 			</div>
         </header>
 
@@ -1084,9 +1078,16 @@ function App() {
 		{isHome && (
 		  <div className="social-rail">
 			<SocialDock />
-			<div className="site-copyright">
+			<a
+			  className="site-copyright"
+			  href="https://solricks.com"
+			  target="_blank"
+			  rel="noopener noreferrer"
+			  title="Visit solricks.com"
+			  aria-label="Visit Solricks Corporate Website"
+			>
 			  © 2026 Solricks.
-			</div>
+			</a>
 		  </div>
 		)}
       </div>
@@ -2226,7 +2227,7 @@ function MenuDrawer({
 			<div className="menu-right-col">
 			  <div className="menu-copy">
 				  <div className="menu-mini-meta">
-				  
+
 				  </div>
 				  
 				  <h3>AI SYSTEMS BUILT FOR REAL WORK</h3>
@@ -2244,9 +2245,9 @@ function MenuDrawer({
 						  display: "block",
 						  width: "32px",
 						  height: "1px",
-						  marginTop: "12px",
+						  marginTop: "13px",
 						  background: "#8b9dff",
-						  flexShrink: 0,
+						  flexShrink: 0.2,
 						}}
 					  />
 					  
