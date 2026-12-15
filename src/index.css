@@ -448,9 +448,10 @@
 }
 
 .topbar .studio-contact-link:hover,
-.topbar .studio-share-link:hover {
-  background: rgba(139, 157, 255, 0.13);
-  border-color: rgba(139, 157, 255, 0.65);
+.topbar .studio-contact-link:focus-visible,
+.topbar .studio-share-link:hover,
+.topbar .studio-share-link:focus-visible {
+  box-shadow: inset 3px 0 0 #dfff00;
 }
 
 /* Mobile */

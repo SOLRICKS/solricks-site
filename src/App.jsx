@@ -917,15 +917,16 @@ function App() {
 				</button>
 			  )}
 
-			  <button
-				  className="studio-share-link"
-				  type="button"
-				  aria-label="Share Solricks"
-				  title="Share Solricks"
-				  onClick={handleShare}
-				>
-				  <i className="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
-				</button>
+			<a
+			  className="studio-share-link"
+			  href="https://solricks.com"
+			  target="_blank"
+			  rel="noopener noreferrer"
+			  title="Visit solricks.com"
+			  aria-label="Visit solricks.com"
+			>
+			  <i className="fa-solid fa-globe" aria-hidden="true"></i>
+			</a>
 			</div>
         </header>
 
@@ -1084,7 +1085,7 @@ function App() {
 			  target="_blank"
 			  rel="noopener noreferrer"
 			  title="Visit solricks.com"
-			  aria-label="Visit Solricks Corporate Website"
+			  aria-label="Visit solricks.com"
 			>
 			  © 2026 Solricks.
 			</a>
