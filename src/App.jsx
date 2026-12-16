@@ -925,7 +925,7 @@ function App() {
 			  title="Visit solricks.com"
 			  aria-label="Visit solricks.com"
 			>
-			  <i className="fa-solid fa-globe" aria-hidden="true"></i>
+			  <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
 			</a>
 			</div>
         </header>
