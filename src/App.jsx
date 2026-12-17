@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import StudioTurnstile from "./StudioTurnstile";
 import GpuWidget, { GpuPowerChips } from "./GpuWidget";
 import {
   auth,
@@ -187,26 +188,12 @@ function App() {
 	const [workflowOpen, setWorkflowOpen] = useState(false);
 	const [workflowPrompt, setWorkflowPrompt] = useState("");
 
-	const [workflowBotAnswer, setWorkflowBotAnswer] = useState("");
-	const [workflowBotQuestion, setWorkflowBotQuestion] = useState(() =>
-	  createWorkflowBotQuestion()
-	);
-
-	const workflowBotExpected = String(
-	  workflowBotQuestion.a + workflowBotQuestion.b
-	);
-
-	function createWorkflowBotQuestion() {
-	  return {
-		a: Math.floor(Math.random() * 8) + 2,
-		b: Math.floor(Math.random() * 8) + 2,
-	  };
-	}
-
-	function refreshWorkflowBotQuestion() {
-	  setWorkflowBotQuestion(createWorkflowBotQuestion());
-	  setWorkflowBotAnswer("");
-	}
+  const [workflowToken, setWorkflowToken] = useState("");
+  const [workflowChallenge, setWorkflowChallenge] = useState(0);
+  function refreshWorkflowBotQuestion() {
+    setWorkflowToken("");
+    setWorkflowChallenge(value => value + 1);
+  }
 
 	const [workflowStyle, setWorkflowStyle] = useState("Portrait");
 	const [workflowResolution, setWorkflowResolution] = useState("1024x1024");
@@ -346,12 +333,10 @@ function App() {
 		  return;
 		}
 
-		if (workflowBotAnswer.trim() !== workflowBotExpected) {
-		  setWorkflowError(
-			`Please complete the quick check: ${workflowBotQuestion.a} + ${workflowBotQuestion.b} = ?`
-		  );
-		  return;
-		}
+		if (!workflowToken || workflowLoading) {
+      setWorkflowError("Please complete security verification.");
+      return;
+    }
 
 		setWorkflowLoading(true);
 		setWorkflowError("");
@@ -390,13 +375,14 @@ function App() {
 			  });
 			}, 900);
 
-		  const response = await fetch(`${API_BASE_URL}/api/workflows/visual-ai/run`, {
+		  const response = await fetch(`https://solricks.com/api/visual-ai/run`, {
 		  method: "POST",
 		  headers: {
 			"Content-Type": "application/json",
 		  },
 		body: JSON.stringify({
 		  prompt: promptToSend,
+          turnstileToken: workflowToken,
 		  style: workflowStyle,
 		  resolution: workflowResolution,
 		  enhancePrompt,
@@ -418,9 +404,9 @@ function App() {
 
 		setWorkflowProgressPercent(100);
 		setWorkflowProgressText("Completed... 100%");
-		setWorkflowImage(`${API_BASE_URL}${data.image_url}`);
+		if (!data.imageUrl) throw new Error("Missing image result.");
+        setWorkflowImage(data.imageUrl);
 		setWorkflowJobsProcessed((count) => count + 1);
-		refreshWorkflowBotQuestion();
 	  } catch (error) {
 		setWorkflowError(error.message || "Something went wrong.");
 		} finally {
@@ -428,7 +414,8 @@ function App() {
 			clearInterval(progressTimer);
 		  }
 
-		setWorkflowLoading(false);
+		refreshWorkflowBotQuestion();
+        setWorkflowLoading(false);
 
 		setTimeout(() => {
 		  setWorkflowProgressText("");
@@ -438,105 +425,10 @@ function App() {
 	}
 
 	async function runUploadedWorkflow() {
-	  if (!uploadedWorkflowJson) {
-		setUploadedWorkflowError("Please upload a workflow first.");
-		return;
-	  }
+    setUploadedWorkflowError("Custom workflow execution is disabled for security.");
+  }
 
-	  const promptToSend = workflowPrompt.trim();
-
-	  if (workflowBotAnswer.trim() !== workflowBotExpected) {
-		setWorkflowError(
-		  `Please complete the quick check: ${workflowBotQuestion.a} + ${workflowBotQuestion.b} = ?`
-		);
-		return;
-	  }
-
-	  setWorkflowLoading(true);
-	  setWorkflowError("");
-	  setWorkflowImage("");
-	  setWorkflowProgressText("Preparing uploaded workflow...");
-	  setWorkflowProgressPercent(8);
-
-	  let progressTimer;
-
-	  try {
-		progressTimer = setInterval(() => {
-		  setWorkflowProgressPercent((current) => {
-			let next = current;
-
-			if (current < 35) {
-			  next = current + 6;
-			} else if (current < 70) {
-			  next = current + 4;
-			} else if (current < 92) {
-			  next = current + 2;
-			}
-
-			next = Math.min(next, 92);
-
-			if (next < 20) {
-			  setWorkflowProgressText(`Sending prompt to Solricks AI backend... ${next}%`);
-			} else if (next < 70) {
-			  setWorkflowProgressText(`Rendering visual... ${next}%`);
-			} else if (next < 92) {
-			  setWorkflowProgressText(`Decoding and saving result... ${next}%`);
-			} else {
-			  setWorkflowProgressText(`Finalizing output... ${next}%`);
-			}
-
-			return next;
-		  });
-		}, 900);
-
-		console.log("Uploaded workflow file:", uploadedWorkflowFile?.name);
-		console.log("Uploaded workflow exists:", Boolean(uploadedWorkflowJson));
-		console.log("Uploaded workflow keys:", uploadedWorkflowJson ? Object.keys(uploadedWorkflowJson).slice(0, 10) : null);
-		console.log("Prompt to send:", promptToSend);
-
-		const response = await fetch(`${API_BASE_URL}/api/workflows/visual-ai/run`, {
-		  method: "POST",
-		  headers: {
-			"Content-Type": "application/json",
-		  },
-		body: JSON.stringify({
-		  prompt: promptToSend,
-		  style: workflowStyle,
-		  resolution: workflowResolution,
-		  enhancePrompt,
-		  seedMode,
-		  workflow: uploadedWorkflowJson,
-		}),
-		});
-
-		const data = await response.json();
-
-		if (!response.ok) {
-		  throw new Error(data.error || data.detail || "Uploaded workflow failed.");
-		}
-
-		setWorkflowProgressPercent(100);
-		setWorkflowProgressText("Completed... 100%");
-		setWorkflowImage(`${API_BASE_URL}${data.image_url}`);
-		setWorkflowJobsProcessed((count) => count + 1);
-		refreshWorkflowBotQuestion();
-	  } catch (error) {
-		setWorkflowError(error.message || "Something went wrong.");
-	  } finally {
-		if (progressTimer) {
-		  clearInterval(progressTimer);
-		}
-
-		setWorkflowLoading(false);
-
-		setTimeout(() => {
-		  setWorkflowProgressText("");
-		  setWorkflowProgressPercent(0);
-		}, 1200);
-	  }
-	}
-
-	async function handleWorkflowUpload(event) {
+  async function handleWorkflowUpload(event) {
 	  const file = event.target.files?.[0];
 
 	  if (!file) return;
@@ -1047,10 +939,9 @@ function App() {
 			  workflowProgressText={workflowProgressText}
 			  workflowProgressPercent={workflowProgressPercent}
 			  workflowJobsProcessed={workflowJobsProcessed}
-			  workflowBotQuestion={workflowBotQuestion}
-			  refreshWorkflowBotQuestion={refreshWorkflowBotQuestion}
-			  workflowBotAnswer={workflowBotAnswer}
-			  setWorkflowBotAnswer={setWorkflowBotAnswer}
+              workflowToken={workflowToken}
+              setWorkflowToken={setWorkflowToken}
+              workflowChallenge={workflowChallenge}
 			  uploadedWorkflowFile={uploadedWorkflowFile}
 			  uploadedWorkflowError={uploadedWorkflowError}
 			  handleWorkflowUpload={handleWorkflowUpload}
@@ -2497,10 +2388,9 @@ function WorkflowHubView({
   workflowProgressText,
   workflowProgressPercent,
   workflowJobsProcessed,
-  workflowBotQuestion,
-  refreshWorkflowBotQuestion,
-  workflowBotAnswer,
-  setWorkflowBotAnswer,
+  workflowToken,
+  setWorkflowToken,
+  workflowChallenge,
   workflowTitle,
   isLoggedIn,
   onRequireLogin,
@@ -2599,9 +2489,9 @@ const workflows = [
 	action: "plans",
   },
   {
-    title: "AI Video Editing",
-    description:
-      "Trim, cut, and merge footage into finished videos using AI-powered smart pacing, clip assembly, and automated editing.",
+	title: "AI Video Director",
+	description:
+	  "A local AI director that analyzes raw footage, selects the best takes, builds narrative-driven sequences, and prepares editing timelines for DaVinci Resolve.",
     tag: "editing",
     extra: "+2",
     status: "Private",
@@ -3011,30 +2901,15 @@ function handleWorkflowCardOpen(workflow) {
 				</div>
 
 				<div className="workflow-captcha-box">
-				  <span>Human check</span>
+                  <StudioTurnstile key={workflowChallenge} onToken={setWorkflowToken} />
+                </div>
 
-				  <div className="workflow-captcha-row">
-					<div className="workflow-captcha-question">
-					  {workflowBotQuestion.a} + {workflowBotQuestion.b} = ?
-					</div>
-
-					<input
-					  className="workflow-captcha-input"
-					  type="text"
-					  inputMode="numeric"
-					  placeholder="Answer"
-					  value={workflowBotAnswer}
-					  onChange={(event) => setWorkflowBotAnswer(event.target.value)}
-					/>
-				  </div>
-				</div>
-
-				<div className="workflow-action-row">
+                <div className="workflow-action-row">
 				  <button
 					type="button"
 					className="workflow-demo-run"
 					onClick={runVisualWorkflow}
-					disabled={workflowLoading}
+					disabled={workflowLoading || !workflowToken}
 				  >
 					{workflowLoading ? "Generating..." : "Generate"}
 				  </button>
