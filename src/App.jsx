@@ -785,29 +785,18 @@ function App() {
 		</a>
 
 			<div className="topbar-right">
-			  {isHome ? (
-				<a
-				  className="studio-contact-link"
-				  href="https://cal.com/solricks"
-				  target="_blank"
-				  rel="noopener noreferrer"
-				  title="Schedule a call"
-				>
-				  <span>LET'S TALK</span>
-				  <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-				</a>
-			  ) : (
+			{!isHome && (
 				<button
-				  className="top-home-button"
-				  type="button"
-				  onClick={() => showView("home")}
-				  aria-label="Back to home"
-				  title="Back to home"
+					className="top-home-button"
+					type="button"
+					onClick={() => showView("home")}
+					aria-label="Back to home"
+					title="Back to home"
 				>
-				  <span>Home</span>
-				  <i className="fa-solid fa-house"></i>
+					<span>Home</span>
+					<i className="fa-solid fa-house"></i>
 				</button>
-			  )}
+			)}
 
 			<a
 			  className="studio-share-link"
