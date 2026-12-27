@@ -321,12 +321,6 @@ function App() {
 	}
 
 	  async function runVisualWorkflow() {
-		if (authLoading || !isLoggedIn) {
-		  setWorkflowOpen(false);
-		  setReturnViewAfterLogin("workflowHub");
-		  showView("login");
-		  return;
-		}
 
 		const promptToSend = workflowPrompt.trim();
 		if (!promptToSend) {
@@ -863,7 +857,7 @@ function App() {
 
 			<WorkflowHubView
 			  activeView={activeView}
-			  workflowOpen={isLoggedIn && workflowOpen}
+			  workflowOpen={workflowOpen}
 			  setWorkflowOpen={setWorkflowOpen}
 			  workflowPrompt={workflowPrompt}
 			  setWorkflowPrompt={setWorkflowPrompt}
