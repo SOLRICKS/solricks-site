@@ -498,3 +498,34 @@
 .social-rail .site-copyright:focus-visible {
   color: #ffffff;
 }
+
+/* Invitation-only studio access */
+.menu-access-note {
+  width: min(440px, 100%);
+  margin: 10px 0 0;
+  color: #ffffffa6;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.menu-sign-out {
+  background: none;
+  border: 0;
+  color: #cbd2ff;
+  padding: 0;
+  margin-top: 8px;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.menu-left-register-button:disabled {
+  opacity: .55;
+  cursor: wait;
+  transform: none;
+}
+
+.login-card .email-login-form {
+  margin-bottom: 0;
+}

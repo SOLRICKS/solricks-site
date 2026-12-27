@@ -4,10 +4,8 @@ import GpuWidget, { GpuPowerChips } from "./GpuWidget";
 import {
   auth,
   onAuthStateChanged,
-  signInWithGoogle,
-  signInWithGithub,
   signInWithEmail,
-  createAccountWithEmail,
+  signOutAccount,
 } from "./firebase";
 
 const SPEC_DATA = {
@@ -212,13 +210,11 @@ function App() {
 	const [workflowTitle, setWorkflowTitle] = useState(DEFAULT_WORKFLOW_TITLE);
 
 	const [isLoggedIn, setIsLoggedIn] = useState(false);
-	const [currentUser, setCurrentUser] = useState(null);
 	const [authLoading, setAuthLoading] = useState(true);
 	const [returnViewAfterLogin, setReturnViewAfterLogin] = useState("workflowHub");
 
 	const [authEmail, setAuthEmail] = useState("");
 	const [authPassword, setAuthPassword] = useState("");
-	const [authMode, setAuthMode] = useState("login");
 	const [authError, setAuthError] = useState("");
 	const [emailAuthLoading, setEmailAuthLoading] = useState(false);
 
@@ -325,7 +321,12 @@ function App() {
 	}
 
 	  async function runVisualWorkflow() {
-	  console.log("Run workflow clicked", workflowPrompt);
+		if (authLoading || !isLoggedIn) {
+		  setWorkflowOpen(false);
+		  setReturnViewAfterLogin("workflowHub");
+		  showView("login");
+		  return;
+		}
 
 		const promptToSend = workflowPrompt.trim();
 		if (!promptToSend) {
@@ -588,43 +589,15 @@ function App() {
 	  showView("plans");
 	}
 
-	async function handleGoogleLogin() {
-	  try {
-		await signInWithGoogle();
-		showView(returnViewAfterLogin || "workflowHub");
-	  } catch (error) {
-		console.error("Google sign-in failed:", error);
-		alert(error.code || error.message || "Google sign-in failed.");
-	  }
-	}
-
-  async function handleGithubLogin() {
-	  try {
-		await signInWithGithub();
-		showView(returnViewAfterLogin || "workflowHub");
-	  } catch (error) {
-		console.error("GitHub sign-in failed:", error);
-		alert("GitHub sign-in failed. Please try again.");
-	  }
-	}
-
-	function handleMicrosoftLogin() {
-	  return;
-	}
-
 	async function handleEmailAuth(event) {
 	  event.preventDefault();
+	  if (authLoading || emailAuthLoading) return;
 
 	  const email = authEmail.trim();
-	  const password = authPassword.trim();
+	  const password = authPassword;
 
 	  if (!email || !password) {
 		setAuthError("Please enter your email and password.");
-		return;
-	  }
-
-	  if (password.length < 6) {
-		setAuthError("Password must be at least 6 characters.");
 		return;
 	  }
 
@@ -632,33 +605,41 @@ function App() {
 	  setAuthError("");
 
 	  try {
-		if (authMode === "signup") {
-		  await createAccountWithEmail(email, password);
-		} else {
-		  await signInWithEmail(email, password);
-		}
-
+		await signInWithEmail(email, password);
 		setAuthEmail("");
 		setAuthPassword("");
 		showView(returnViewAfterLogin || "workflowHub");
 	  } catch (error) {
-		console.error("Email auth failed:", error);
-
-		if (error.code === "auth/email-already-in-use") {
-		  setAuthError("This email is already registered. Please sign in instead.");
-		} else if (error.code === "auth/invalid-credential") {
-		  setAuthError("Invalid email or password.");
-		} else if (error.code === "auth/user-not-found") {
-		  setAuthError("No account found with this email.");
-		} else if (error.code === "auth/wrong-password") {
-		  setAuthError("Wrong password.");
-		} else if (error.code === "auth/weak-password") {
-		  setAuthError("Password is too weak.");
+		if (error.code === "auth/network-request-failed") {
+		  setAuthError("Network error. Please try again.");
+		} else if (error.code === "auth/too-many-requests") {
+		  setAuthError("Too many attempts. Please try again later.");
 		} else {
-		  setAuthError("Email sign-in failed. Please try again.");
+		  setAuthError("Unable to sign in. Check your credentials or contact Solricks.");
 		}
 	  } finally {
 		setEmailAuthLoading(false);
+	  }
+	}
+
+	function openStudioLogin() {
+	  setAuthError("");
+	  setReturnViewAfterLogin("workflowHub");
+	  showView(isLoggedIn ? "workflowHub" : "login");
+	}
+
+	async function handleSignOut() {
+	  try {
+		await signOutAccount();
+		setWorkflowOpen(false);
+		setWorkflowImage("");
+		setWorkflowError("");
+		setAuthEmail("");
+		setAuthPassword("");
+		setAuthError("");
+		showView("home");
+	  } catch {
+		alert("Unable to sign out. Please try again.");
 	  }
 	}
 
@@ -736,8 +717,9 @@ function App() {
 
 	useEffect(() => {
 	  const unsubscribe = onAuthStateChanged(auth, (user) => {
-		setCurrentUser(user);
-		setIsLoggedIn(Boolean(user));
+		setIsLoggedIn(Boolean(user?.providerData?.some(
+		  (provider) => provider.providerId === "password"
+		)));
 		setAuthLoading(false);
 	  });
 
@@ -819,30 +801,9 @@ function App() {
 					  closeMenu={closeMenu}
 					  showView={showView}
 					  isLoggedIn={isLoggedIn}
-					  onRegister={() => {
-						setAuthMode("signup");
-						setReturnViewAfterLogin("workflowHub");
-						closeMenu();
-						showView("login");
-					  }}
-					  onGoogleLogin={() => {
-						setAuthMode("login");
-						setReturnViewAfterLogin("workflowHub");
-						closeMenu();
-						showView("login");
-					  }}
-					  onGithubLogin={() => {
-						setAuthMode("login");
-						setReturnViewAfterLogin("workflowHub");
-						closeMenu();
-						showView("login");
-					  }}
-					  onMicrosoftLogin={() => {
-					    setAuthMode("login");
-					    setReturnViewAfterLogin("workflowHub");
-					    closeMenu();
-					    showView("login");
-					  }}
+					  authLoading={authLoading}
+					  onLogin={openStudioLogin}
+					  onSignOut={handleSignOut}
 					/>
 			{/* <HeroView
 			  activeView={activeView}
@@ -886,18 +847,15 @@ function App() {
 			<LoginView
 			  activeView={activeView}
 			  authLoading={authLoading}
-			  currentUser={currentUser}
-			  onClose={() => showView(returnViewAfterLogin || "workflowHub")}
-			  onGoogleLogin={handleGoogleLogin}
-			  onGithubLogin={handleGithubLogin}
-			  onMicrosoftLogin={handleMicrosoftLogin}
+			  onClose={() => {
+				setAuthError("");
+				setAuthPassword("");
+				showView("home");
+			  }}
 			  authEmail={authEmail}
 			  setAuthEmail={setAuthEmail}
 			  authPassword={authPassword}
 			  setAuthPassword={setAuthPassword}
-			  authMode={authMode}
-			  setAuthMode={setAuthMode}
-			  setAuthError={setAuthError}
 			  authError={authError}
 			  emailAuthLoading={emailAuthLoading}
 			  onEmailAuth={handleEmailAuth}
@@ -905,7 +863,7 @@ function App() {
 
 			<WorkflowHubView
 			  activeView={activeView}
-			  workflowOpen={workflowOpen}
+			  workflowOpen={isLoggedIn && workflowOpen}
 			  setWorkflowOpen={setWorkflowOpen}
 			  workflowPrompt={workflowPrompt}
 			  setWorkflowPrompt={setWorkflowPrompt}
@@ -1701,20 +1659,13 @@ async function handleContactSubmit(event) {
 
 function LoginView({
   activeView,
-  onGoogleLogin,
-  onGithubLogin,
-  onMicrosoftLogin,
   onClose,
   authLoading,
-  currentUser,
   authEmail,
   setAuthEmail,
   authPassword,
   setAuthPassword,
-  authMode,
-  setAuthMode,
   authError,
-  setAuthError,
   emailAuthLoading,
   onEmailAuth,
 }) {
@@ -1743,7 +1694,7 @@ function LoginView({
           <h1>Sign in.</h1>
 
           <p>
-            Private workflows and GPU tools.
+            Access is by invitation only.
           </p>
 
 		  <form className="email-login-form" onSubmit={onEmailAuth}>
@@ -1766,13 +1717,13 @@ function LoginView({
 			  value={authPassword}
 			  onChange={(event) => setAuthPassword(event.target.value)}
 			  placeholder="Password"
-			  autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+			  autoComplete="current-password"
 			  required
 			/>
 		  </label>
 
 		  {authError && (
-			<div className="email-login-error">
+			<div className="email-login-error" role="alert">
 			  {authError}
 			</div>
 		  )}
@@ -1782,71 +1733,10 @@ function LoginView({
 			type="submit"
 			disabled={authLoading || emailAuthLoading}
 		  >
-			{emailAuthLoading
-			  ? "Please wait..."
-			  : authMode === "signup"
-				? "Create Account"
-				: "Sign in with Email"}
+			{emailAuthLoading ? "Signing in..." : "Sign in"}
 		  </button>
 
-		  <button
-		  className="email-login-switch"
-		  type="button"
-		  onClick={() => {
-			setAuthError("");
-			setAuthMode(authMode === "signup" ? "login" : "signup");
-		  }}
-		>
-		  {authMode === "signup"
-			? "Already have an account? Sign in"
-			: "New here? Create an account"}
-		</button>
-		</form>
-
-		<div className="login-divider">
-		  <span>or continue with</span>
-		</div>
-
-		<button
-		  className="google-login-button"
-		  type="button"
-		  onClick={onGoogleLogin}
-		  disabled={authLoading}
-		>
-		  <span className="google-mark">G</span>
-		  <span>
-			{authLoading ? "Checking account..." : "Continue with Google"}
-		  </span>
-		</button>
-
-		<button
-		  className="github-login-button"
-		  type="button"
-		  onClick={onGithubLogin}
-		  disabled={authLoading}
-		>
-		  <i className="fa-brands fa-github"></i>
-		  <span>Continue with GitHub</span>
-		</button>
-
-		<button
-		  className="microsoft-login-button"
-		  type="button"
-		  onClick={onMicrosoftLogin}
-		  disabled={authLoading}
-		>
-		  <span className="microsoft-mark" aria-hidden="true">
-			<span></span>
-			<span></span>
-			<span></span>
-			<span></span>
-		  </span>
-		  <span>Continue with Microsoft</span>
-		</button>
-
-          <small>
-		  Sign in to access private workflows and Solricks AI tools.
-          </small>
+		  </form>
         </div>
       </div>
     </section>
@@ -1859,10 +1749,9 @@ function MenuDrawer({
   closeMenu,
   showView,
   isLoggedIn,
-  onRegister,
-  onGoogleLogin,
-  onGithubLogin,
-  onMicrosoftLogin,
+  authLoading,
+  onLogin,
+  onSignOut,
 }) {
   const [gpuUsage, setGpuUsage] = useState(0);
   const [processingNow, setProcessingNow] = useState(false);
@@ -2056,44 +1945,17 @@ function MenuDrawer({
 					  <button
 						className="menu-left-register-button"
 						type="button"
-						onClick={onRegister}
+						onClick={onLogin}
+						disabled={authLoading}
 					  >
-						<i className="fa-solid fa-user-plus"></i>
-						<span>Register with Email</span>
-					  </button>
-
-					  <button
-						className="menu-left-google-button"
-						type="button"
-						onClick={onGoogleLogin}
-					  >
-						<span className="google-mark">G</span>
-						<span>Google</span>
-					  </button>
-
-					  <button
-						className="menu-left-microsoft-button"
-						type="button"
-						onClick={onMicrosoftLogin}
-					  >
-						<span className="microsoft-mark microsoft-mark-small" aria-hidden="true">
-						  <span></span>
-						  <span></span>
-						  <span></span>
-						  <span></span>
-						</span>
-						<span>Microsoft</span>
-					  </button>
-
-					  <button
-						className="menu-left-github-button"
-						type="button"
-						onClick={onGithubLogin}
-					  >
-						<i className="fa-brands fa-github"></i>
-						<span>GitHub</span>
+						<i className="fa-solid fa-lock" aria-hidden="true"></i>
+						<span>{isLoggedIn ? "Open Studio" : "Sign in to Studio"}</span>
 					  </button>
 					</div>
+					<p className="menu-access-note">Invitation-only access for authorized teams and partners.</p>
+					{isLoggedIn && (
+					  <button className="menu-sign-out" type="button" onClick={onSignOut}>Sign out</button>
+					)}
 				  </div>
 
 				  <div className="menu-access-visual" aria-hidden="true">
@@ -2457,11 +2319,11 @@ const workflows = [
       "Create images from your prompts, then adjust the style, resolution, and enhancement settings.",
     tag: "generate",
     extra: "+1",
-    status: "Ready",
-    time: "live",
+    status: "Private",
+    time: "",
     active: true,
     isLive: true,
-	requiresLogin: false,
+	requiresLogin: true,
 	action: "generate-images",
   },
   {

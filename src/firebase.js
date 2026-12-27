@@ -1,11 +1,7 @@
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
-  GoogleAuthProvider,
-  GithubAuthProvider,
-  signInWithPopup,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
@@ -24,33 +20,12 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: "select_account",
-});
-
-export const githubProvider = new GithubAuthProvider();
-githubProvider.addScope("read:user");
-githubProvider.addScope("user:email");
-
-export function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
-}
-
-export function signInWithGithub() {
-  return signInWithPopup(auth, githubProvider);
-}
-
-export function logOutGoogle() {
-  return signOut(auth);
-}
-
 export { onAuthStateChanged };
-// Required by the latest React registration / email sign-in screens.
+
 export function signInWithEmail(email, password) {
   return signInWithEmailAndPassword(auth, email, password);
 }
 
-export function createAccountWithEmail(email, password) {
-  return createUserWithEmailAndPassword(auth, email, password);
+export function signOutAccount() {
+  return signOut(auth);
 }
