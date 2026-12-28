@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import {
   getAuth,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
@@ -28,4 +29,8 @@ export function signInWithEmail(email, password) {
 
 export function signOutAccount() {
   return signOut(auth);
+}
+
+export function signInWithStudioToken(token) {
+  return signInWithCustomToken(auth, token);
 }

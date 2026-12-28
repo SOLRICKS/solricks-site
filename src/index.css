@@ -529,3 +529,93 @@
 .login-card .email-login-form {
   margin-bottom: 0;
 }
+
+/* Studio passkey sign-in — keep the existing login-card, typography and background. */
+.studio-passkey-card h1 {
+  white-space: normal;
+}
+.studio-passkey-actions {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+.studio-passkey-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-family: inherit;
+}
+.studio-passkey-button i {
+  font-size: 19px;
+  flex: 0 0 auto;
+}
+.studio-passkey-secondary {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 18px;
+  border: 1px solid #ffffff24;
+  border-radius: 0;
+  background: #ffffff0f;
+  color: #ffffffe0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 900;
+  transition: background .2s, transform .2s;
+}
+.studio-passkey-secondary:hover:not(:disabled) {
+  background: #ffffff1f;
+  transform: translateY(-1px);
+}
+.studio-passkey-secondary:disabled,
+.studio-login-alternative button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.studio-login-alternative {
+  text-align: center;
+  border-top: 1px solid #ffffff24;
+  padding-top: 20px;
+  margin-top: 6px;
+}
+.studio-login-alternative .email-login-switch {
+  font-family: inherit;
+  line-height: 1.5;
+}
+.studio-passkey-button:focus-visible,
+.studio-login-alternative button:focus-visible {
+  outline: 2px solid #a9a7ff;
+  outline-offset: 3px;
+}
+.studio-passkey-card .studio-passkey-help {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.email-login-form .studio-passkey-setup-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.email-login-form .studio-passkey-setup-choice input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 16px;
+  appearance: auto;
+  accent-color: #7869ff;
+}
+.email-login-form .studio-passkey-setup-choice span {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+@media (max-width: 680px) {
+  .studio-passkey-button { min-height: 50px; }
+  .studio-passkey-actions { gap: 12px; }
+  .studio-login-alternative { padding-top: 16px; }
+}

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import StudioTurnstile from "./StudioTurnstile";
+import StudioLogin from "./StudioLogin";
 import GpuWidget, { GpuPowerChips } from "./GpuWidget";
 import {
   auth,
   onAuthStateChanged,
-  signInWithEmail,
   signOutAccount,
 } from "./firebase";
 
@@ -213,10 +213,6 @@ function App() {
 	const [authLoading, setAuthLoading] = useState(true);
 	const [returnViewAfterLogin, setReturnViewAfterLogin] = useState("workflowHub");
 
-	const [authEmail, setAuthEmail] = useState("");
-	const [authPassword, setAuthPassword] = useState("");
-	const [authError, setAuthError] = useState("");
-	const [emailAuthLoading, setEmailAuthLoading] = useState(false);
 
 	const resolutionOptions = [
 	  { label: "Square", value: "1024x1024" },
@@ -583,41 +579,8 @@ function App() {
 	  showView("plans");
 	}
 
-	async function handleEmailAuth(event) {
-	  event.preventDefault();
-	  if (authLoading || emailAuthLoading) return;
-
-	  const email = authEmail.trim();
-	  const password = authPassword;
-
-	  if (!email || !password) {
-		setAuthError("Please enter your email and password.");
-		return;
-	  }
-
-	  setEmailAuthLoading(true);
-	  setAuthError("");
-
-	  try {
-		await signInWithEmail(email, password);
-		setAuthEmail("");
-		setAuthPassword("");
-		showView(returnViewAfterLogin || "workflowHub");
-	  } catch (error) {
-		if (error.code === "auth/network-request-failed") {
-		  setAuthError("Network error. Please try again.");
-		} else if (error.code === "auth/too-many-requests") {
-		  setAuthError("Too many attempts. Please try again later.");
-		} else {
-		  setAuthError("Unable to sign in. Check your credentials or contact Solricks.");
-		}
-	  } finally {
-		setEmailAuthLoading(false);
-	  }
-	}
 
 	function openStudioLogin() {
-	  setAuthError("");
 	  setReturnViewAfterLogin("workflowHub");
 	  showView(isLoggedIn ? "workflowHub" : "login");
 	}
@@ -628,9 +591,6 @@ function App() {
 		setWorkflowOpen(false);
 		setWorkflowImage("");
 		setWorkflowError("");
-		setAuthEmail("");
-		setAuthPassword("");
-		setAuthError("");
 		showView("home");
 	  } catch {
 		alert("Unable to sign out. Please try again.");
@@ -838,22 +798,14 @@ function App() {
 
           <ContactView activeView={activeView} />
 
-			<LoginView
-			  activeView={activeView}
-			  authLoading={authLoading}
-			  onClose={() => {
-				setAuthError("");
-				setAuthPassword("");
-				showView("home");
-			  }}
-			  authEmail={authEmail}
-			  setAuthEmail={setAuthEmail}
-			  authPassword={authPassword}
-			  setAuthPassword={setAuthPassword}
-			  authError={authError}
-			  emailAuthLoading={emailAuthLoading}
-			  onEmailAuth={handleEmailAuth}
-			/>
+            {activeView === "login" && (
+              <StudioLogin
+                apiBase={API_BASE_URL}
+                authLoading={authLoading}
+                onClose={() => showView("home")}
+                onSignedIn={() => showView(returnViewAfterLogin || "workflowHub")}
+              />
+            )}
 
 			<WorkflowHubView
 			  activeView={activeView}
@@ -1646,92 +1598,6 @@ async function handleContactSubmit(event) {
 		  <strong>We help teams move from idea to working AI systems.</strong>
 		</div>
 
-      </div>
-    </section>
-  );
-}
-
-function LoginView({
-  activeView,
-  onClose,
-  authLoading,
-  authEmail,
-  setAuthEmail,
-  authPassword,
-  setAuthPassword,
-  authError,
-  emailAuthLoading,
-  onEmailAuth,
-}) {
-  return (
-    <section
-      className={`login-section site-view ${
-        activeView === "login" ? "is-active" : ""
-      }`}
-      id="login"
-      data-page="login"
-    >
-      <div className="login-bg" aria-hidden="true"></div>
-
-      <div className="login-shell">
-        <div className="login-card">
-		<button
-			  className="login-close-button"
-			  type="button"
-			  onClick={onClose}
-			  aria-label="Close login"
-			>
-			  ×
-			</button>
-          <span className="login-kicker">SOLRICKS ACCOUNT</span>
-
-          <h1>Sign in.</h1>
-
-          <p>
-            Access is by invitation only.
-          </p>
-
-		  <form className="email-login-form" onSubmit={onEmailAuth}>
-		  <label>
-			<span>Email</span>
-			<input
-			  type="email"
-			  value={authEmail}
-			  onChange={(event) => setAuthEmail(event.target.value)}
-			  placeholder="Email address"
-			  autoComplete="email"
-			  required
-			/>
-		  </label>
-
-		  <label>
-			<span>Password</span>
-			<input
-			  type="password"
-			  value={authPassword}
-			  onChange={(event) => setAuthPassword(event.target.value)}
-			  placeholder="Password"
-			  autoComplete="current-password"
-			  required
-			/>
-		  </label>
-
-		  {authError && (
-			<div className="email-login-error" role="alert">
-			  {authError}
-			</div>
-		  )}
-
-		  <button
-			className="email-login-submit"
-			type="submit"
-			disabled={authLoading || emailAuthLoading}
-		  >
-			{emailAuthLoading ? "Signing in..." : "Sign in"}
-		  </button>
-
-		  </form>
-        </div>
       </div>
     </section>
   );
